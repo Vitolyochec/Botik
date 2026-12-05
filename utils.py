@@ -9,10 +9,10 @@ import json
 
 
 # Logging function
-def log(msg: str):
+def log(msg: str) -> None:
     print(f'\n>> {dt.datetime.now()} -- {msg}')
 
-# Config
+#! Config
 try:    config = loadtoml(open(".config.toml", "rb")) # loading my config
 except: config = loadtoml(open("config.toml", "rb"))  # loading config as downloaded project
 
@@ -24,8 +24,7 @@ gigachat_api_key = config["gigachat_api_key"] # Gigachat API key
 connect_to_proxy = config["connect_to_proxy"] # Whether to connect to proxies on start
 apihelper.API_URL = config["API_URL"] + "/bot{0}/{1}" if config["API_URL"] != "" else apihelper.API_URL # API_URL throguh CloudFlare
 
-
-# Paths
+#! Paths
 preambula_path = "data/preambula.txt"
 birthdays_path = "data/birthdays.toml"
 events_path = "data/events.toml"
@@ -36,7 +35,7 @@ meme_levels_path = "data/meme_levels.toml"
 
 must_directories = ["users", "memes"]
 
-# Function to ask AI
+#! AI features
 gigachat = GigaChat(
     base_url="https://api.giga.chat/v1",
     credentials=gigachat_api_key,
@@ -65,8 +64,9 @@ homework_files = ["monday.txt", "tuesday.txt", "wednesday.txt", "thursday.txt", 
 # List of signs
 signs = '!,?.@№#"`()+-_=^:;~[]{}<>/|' + "'"
 
-# List of swering pictures filepaths
-swearing_pics_paths = ["pictures/" + x for x in listdir("pictures")]
+# List of swearing pictures filepaths
+swearing_pics_paths = ["pictures/" + filename for filename in listdir("pictures")]
+
 # File reading function
 def read_file(filename: str) -> str:
     return open(filename, encoding='utf-8', mode='r').read()
@@ -82,22 +82,17 @@ month_to_emoji = {"12": "🎄", "01": "❄", "02": "📖", "03": "🌷", "04": "
 def formatted_date(delta_day: int) -> str:
     date = (dt.date.today() + dt.timedelta(days=delta_day)).__format__("%d.%m.%Y")
     if date[:5] in birthdays: 
-        return f"<i>Дз на {date} - день рождения {birthdays[date[:5]]}</i> 🥳\n\n" # Birthday variant
-    return f"<i>Дз на {date}</i> {month_to_emoji[date[3:5]]}\n\n"
-    
+        return f"<i>ДЗ на {date} - день рождения {birthdays[date[:5]]}</i> 🥳\n\n" # Birthday variant
+    return f"<i>ДЗ на {date}</i> {month_to_emoji[date[3:5]]}\n\n"
 
 # No homework for a subject checker
 def isHomework(segment: str) -> bool:
-    if len(segment) == 0: # checking for an empty string
-        return False
-    if segment.rstrip()[-1] == "-": # checking for a "-" situation in the end
-        return False
-    return True
+    return not(len(segment) == 0 or segment.rstrip()[-1] == "-")
 
 # Function to get full dz text
 def get_fulldz() -> str:
     _, tomorrow = today_and_tomorrow() # Orientating in time
-    fulldz = '<i>Дз на неделю 📚</i>\n\n' # Variable for full dz text
+    fulldz = '<i>ДЗ на неделю 📚</i>\n\n' # Variable for full dz text
     # Iterating over all dz files and adding dz to the fulldz variable
     for i in range(6):
         x = tomorrow + i - 6 if tomorrow + i > 5 else tomorrow + i
@@ -115,7 +110,6 @@ def dz(day_num: int) -> str:
     for segment in read_file("homework/" + homework_files[day_num]).split("\n\n"):
         if isHomework(segment):
             dz_text += segment + "\n\n"
-    
     date = (dt.date.today() + dt.timedelta(days=delta_day)).__format__("%d.%m.%Y")
     if date[:5] in events:
         dz_text += f"<b>⚠ ВАЖНОЕ СОБЫТИЕ [{date[:5]}]: ⚠</b>\n<b>{events[date[:5]]}</b>"
@@ -123,20 +117,14 @@ def dz(day_num: int) -> str:
 
 # Container working functions
 def check_container(container: list, message) -> bool:
-    for item in container:
-        if item in message.text.lower():
-            return True
-    return False
+    return any(item in message.text.lower() for item in container)
 
 def find_word(message, wordList: list) -> bool:
     message_text = message.text.lower() # Getting the message text
     for sign in signs: # Removing all the non-letter characters
         message_text = message_text.replace(sign, ' ')
     message_text = ' ' + message_text + ' '
-    for word in wordList: # Checking if the message text contains the word
-        if word in message_text:
-            return True
-    return False
+    return any(word in message_text for word in wordList)
 
 # Function to identify the type of the message
 def text_type(text: str) -> str:
@@ -167,10 +155,7 @@ def connect_proxy(bot) -> None:
     for proxy in proxy_list:
         print(f"[{proxy}]", end=" ")
         try:
-            apihelper.proxy = {'https':f'socks5h://{proxy}'}
-            # apihelper.proxy = {'https':f'https://long-pond-b143.irennasss3984.workers.dev/bot'}
-            # print(apihelper.proxy)
-            
+            apihelper.proxy = {'https':f'socks5h://{proxy}'}            
             bot.get_me()
             print(f"- Connected")
             Beep(800, 500) # successfull beep
@@ -182,8 +167,8 @@ def connect_proxy(bot) -> None:
     else:
         connect_proxy(bot)
 
-# Meme utils
-
+#! Meme utils
+meme_levels = {}
 meme_ban_limit = 2
 meme_ban_period = 10 * 60 # 10 minutes
 medals = "🥇🥈🥉"
@@ -205,7 +190,6 @@ class MemeLevel:
         return choice(self.points)
 
 # Loading meme levels
-meme_levels = {}
 for level, params in loadtoml(open(meme_levels_path, "rb")).items():
     meme_levels[level] = MemeLevel(params["emoji"], params["points"])
 
@@ -219,22 +203,18 @@ class Meme:
         return open(self.path, "rb")
 
 def get_random_meme() -> Meme:
-    
     memes = []
     for level in listdir("memes"):
         for meme_name in listdir(f"memes/{level}"):
             memes.append(f"memes/{level}/{meme_name}")
-
-    meme_path = choice(memes)
-
-    return Meme(meme_path)
+    return Meme(choice(memes))
 
 
-def get_meme_top_as_text() -> str:
+def get_meme_top() -> str:
 
     users = sorted(
         [json.load(open("users/" + username, "rb")) for username in listdir("users")],
-        key=lambda user: user["meme_points"],
+        key=lambda user: user["meme_points"], # comparator
         reverse=True
     )
     
@@ -250,7 +230,7 @@ def get_user_data(username: str) -> dict:
 
     user_data_path = f"users/{username}.json"
 
-    # Trying to open the file or creating one if one does not exist
+    # Trying to open the file or creating it if one does not exist
     try:    
         json.load(open(user_data_path, "rb"))
     except: 
@@ -270,7 +250,7 @@ def get_user_data(username: str) -> dict:
     
     return user_data
 
-# Creating absent folders
+#! Creating absent folders
 for folder in must_directories: # Creating main folders
     if folder not in listdir():
         mkdir(folder)

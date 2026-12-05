@@ -99,7 +99,7 @@ def handle_start(message: types.Message):
 def handle_start(message: types.Message): 
     send_dz(message=message, chat_id=main_group_id, full_dz=False)
 
-@bot.message_handler(commands=["group_full"])
+@bot.message_handler(commands=["group_fulldz"])
 def handle_start(message: types.Message): 
     send_dz(message=message, chat_id=main_group_id, full_dz=True)
 
@@ -131,7 +131,7 @@ def callback(c: types.CallbackQuery):
             reply_markup=get_buttons_markup()
         )
     # Removing bot's message (owner only)
-    elif c.data == 'remove':
+    elif c.data == "remove":
         if c.json["from"]["id"] == owner_id:
             bot.delete_message(c.message.chat.id, c.message.id) # Deleting the message
     else:
@@ -198,7 +198,7 @@ def message_handler(message: types.Message):
 
     bot.send_message(
         chat_id=message.chat.id,
-        text=get_meme_top_as_text()
+        text=get_meme_top()
     )
 
     logTG(message)
@@ -222,7 +222,6 @@ def simple_answer(message: types.Message):
             'Уважаемый faggot, прошу следит за использованием нормативной лексики в чате класса.',
             f'Уважаемый {name}, пожалуйста, следить за свой лексикон, партия разочароваться ты, минус тысяча социальный кредит, минус кошка-жена.',
             'Про мать было лишнее...',
-            t + ', иначе мне придётся передать всё Ирине Валерьевне.',
             t + ', а то уши вянут, хоть их у меня нет.',
             t + ', или мне придётся организовать свидание вашего рта с мылом.',
             t + ', спасибо за внимание.',
@@ -252,7 +251,7 @@ def simple_answer(message: types.Message):
             #     reply_to_message_id=message.id
             # )
 
-    elif find_word(message, ['фуу', "зараза"]):
+    elif find_word(message, ["фуу", "зараза"]):
         bot.reply_to(message, 'Вы быканули, или мне показалось? 🤨')
 
     # Answer to homework question
@@ -262,8 +261,7 @@ def simple_answer(message: types.Message):
     # Answer to "thank you"
     elif text_type(message.text) == "gratitude":
         name = message.from_user.first_name
-        if name == "Роман": name = "сладенький"
-        bot.reply_to(message, f'Всегда рад помочь, {name}!')
+        bot.reply_to(message, f"Всегда рад помочь, {name}!")
 
     # Answer to "sorry"
     elif text_type(message.text) == "sorry":
@@ -281,7 +279,7 @@ def simple_answer(message: types.Message):
 # Sticker handler
 @bot.message_handler(content_types=["sticker"])
 def handle_start(message):
-    print(f'>> {dt.datetime.now()} -- [Sticker ID: {message.id}]')
+    log(f"[Sticker ID: {message.id}]")
 
 # Bot polling
 bot.infinity_polling(none_stop=True, timeout=200)

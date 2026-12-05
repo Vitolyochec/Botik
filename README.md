@@ -45,7 +45,7 @@ meme_top - ТОП по мемам
 - `/consultation` - Отправка списка консультаций на сегодня *("консультации на сегодня")*
 - `/consultations` - Отправка списка консультаций на неделю *("список всех консультаций")*
 - `/group_dz` - Отправка домашнего задани на завтра в группу класса *(Команда для владельца)*
-- `/group_full` - Отправка домашнего задания на неделю в группу класса *(Команда для владельца)*
+- `/group_fulldz` - Отправка домашнего задания на неделю в группу класса *(Команда для владельца)*
 - `/meme` - Отправка изображения мема
 - `/meme_top` - Вывод топа по мемам
 
@@ -96,37 +96,38 @@ pip install coloredlogs
 
 ## Структура проекта
 
-```
+```mermaid
+treeView-beta
 Botik/
-|- .gitignore
-|- README.md
-|- main.py
-|- utils.py
-|- config.toml
-|- localBotik.py
-|- JBotik.jar
-|- JBotik_start.bat
-|- INSTALL_LIBS.bat
-|- START_BOT.bat
-|- JBotik.build/...
-|- pictures/...
-|- memes/...
-|- users/...
-|- README.images/...
-|- homework/
-|  |- monday.txt
-|  |- tuesday.txt
-|  |- wednesday.txt
-|  |- thursday.txt
-|  |- friday.txt
-|  '- saturday.txt
-'- data/
-   |- birthdays.toml
-   |- consultations.txt
-   |- events.toml
-   |- preambula.txt
-   |- proxy.txt
-   '- word_bank.toml
+  .gitignore
+  README.md
+  main.py
+  utils.py
+  config.toml
+  localBotik.py
+  JBotik.jar
+  JBotik_start.bat
+  INSTALL_LIBS.bat
+  START_BOT.bat
+  JBotik.build/...
+  pictures/...
+  memes/...
+  users/...
+  README.images/...
+  homework/
+    monday.txt
+    tuesday.txt
+    wednesday.txt
+    thursday.txt
+    friday.txt
+    saturday.txt
+  data/
+    birthdays.toml
+    consultations.txt
+    events.toml
+    preambula.txt
+    proxy.txt
+    word_bank.toml
 ```
 
 ### `config.toml`
@@ -145,7 +146,7 @@ connect_to_proxy = <true / false, по умолчанию - false>
 API_URL = "<ссылка на API через CloudFlare>"
 ```
 
-Инструкция по подключению к API Телеграмма через ClodFlare: https://github.com/winchanii/TgWsApiProxy
+Инструкция по подключению к API Телеграмма через ClodFlare: https://github.com/4n0nymou3/Telegram-API-Proxy
 
 ### `events.toml`
 
@@ -379,6 +380,8 @@ equal = []
 <u><i>_____ДЕНЬ НЕДЕЛИ_____</i></u>
 
 <b>Название предмета:</b>
+ 💀 контрольная / самостоятельная работа
+ ⚠️ важное задание
  - задание
   + подпункт задания
    = подподпункт задания
@@ -394,10 +397,12 @@ equal = []
  - завести все необходимые тетради
 
 <b>Алгебра:</b>
+ 💀 готовиться к КР
  - доделать распечатку с урока (обратная сторона для особо умных)
  - принести учебник Никольского
 
 <b>Литература:</b>
+ ⚠️ выполнить распечатки с позапрошлого урока
  - взять в библиотеке текст "Гранатовый браслет"
   + обсосать со всех сторон (т.е. досконально ознакомиться с произведением)
    = скинут задания в элжуре

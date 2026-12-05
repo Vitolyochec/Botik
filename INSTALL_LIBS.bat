@@ -6,4 +6,6 @@ pip install pyperclip
 pip install coloredlogs
 
 @echo off
-::pause
+@echo "ALL DONE!"
+
+pause
