@@ -65,6 +65,12 @@ meme_top - ТОП по мемам
 
 ![Заголовок-уведомление о дне рождении](README.images/birthday_headline.png)
 
+- При отправке домашнего задания на завтра в определённое время года в начале сообщения пишет, сколько дней осталось до важного события.
+  - в декабре - сколько дней осталось до Нового Года
+  - с января по май - сколько дней осталось до первого дня лета
+
+![Заголовок-счётчик](README.images/counter.png)
+
 - При отправке домашнего задания на завтра в конце сообщения пишет "⚠ ВАЖНОЕ СОБЫТИЕ [<дата>]: ⚠ <событие>", если в этот день назначено событие
 
 ![Концовка-уведомление о важном событии](README.images/event_tail.png)
@@ -96,38 +102,37 @@ pip install coloredlogs
 
 ## Структура проекта
 
-```mermaid
-treeView-beta
+```text
 Botik/
-  .gitignore
-  README.md
-  main.py
-  utils.py
-  config.toml
-  localBotik.py
-  JBotik.jar
-  JBotik_start.bat
-  INSTALL_LIBS.bat
-  START_BOT.bat
-  JBotik.build/...
-  pictures/...
-  memes/...
-  users/...
-  README.images/...
-  homework/
-    monday.txt
-    tuesday.txt
-    wednesday.txt
-    thursday.txt
-    friday.txt
-    saturday.txt
-  data/
-    birthdays.toml
-    consultations.txt
-    events.toml
-    preambula.txt
-    proxy.txt
-    word_bank.toml
+|- .gitignore
+|- README.md
+|- main.py
+|- utils.py
+|- config.toml
+|- localBotik.py
+|- JBotik.jar
+|- JBotik_start.bat
+|- INSTALL_LIBS.bat
+|- START_BOT.bat
+|- JBotik.build/...
+|- pictures/...
+|- memes/...
+|- users/...
+|- README.images/...
+|- homework/
+|  |- monday.txt
+|  |- tuesday.txt
+|  |- wednesday.txt
+|  |- thursday.txt
+|  |- friday.txt
+|  '- saturday.txt
+'- data/
+   |- birthdays.toml
+   |- consultations.txt
+   |- events.toml
+   |- preambula.txt
+   |- proxy.txt
+   '- word_bank.toml
 ```
 
 ### `config.toml`

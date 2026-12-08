@@ -72,18 +72,38 @@ def read_file(filename: str) -> str:
     return open(filename, encoding='utf-8', mode='r').read()
 
 # Function for orientating in time
-def today_and_tomorrow() -> int:
+def today_and_tomorrow() -> tuple:
     today = dt.datetime.today().weekday()
     tomorrow = 0 if today == 5 or today == 6 else today + 1
-    return today, tomorrow
+    return (today, tomorrow)
+
+def case(n: int, one: str, two: str, five: str) -> str:
+    d = n % 10
+    if 11 <= n <= 19 or d == 0 or 5 <= d <= 9: return five
+    if 2 <= d <= 3: return two
+    return one
 
 # Date fromatter
 month_to_emoji = {"12": "🎄", "01": "❄", "02": "📖", "03": "🌷", "04": "📖", "05": "📔", "06": "🌞", "07": "🌞", "08": "🌞", "09": "🍁", "10": "🍂", "11": "🌨"}
 def formatted_date(delta_day: int) -> str:
     date = (dt.date.today() + dt.timedelta(days=delta_day)).__format__("%d.%m.%Y")
+    text = f"<i>ДЗ на {date}</i> {month_to_emoji[date[3:5]]}\n\n"
     if date[:5] in birthdays: 
-        return f"<i>ДЗ на {date} - день рождения {birthdays[date[:5]]}</i> 🥳\n\n" # Birthday variant
-    return f"<i>ДЗ на {date}</i> {month_to_emoji[date[3:5]]}\n\n"
+        text = f"<i>ДЗ на {date} - день рождения {birthdays[date[:5]]}</i> 🥳\n\n" # Birthday variant
+    
+    today = dt.datetime.now().date()
+    
+    if today.month == 12:
+        new_year = dt.date(today.year, 12, 31)
+        delta_days = (new_year - today).days
+        text = f"<i>До Нового Года осталось {delta_days} {case(delta_days, "день", "дня", "дней")}</i> 🎁\n\n" + text
+    
+    if today.month >= 1:
+        summer = dt.date(today.year if today.month < 6 else today.year + 1, 6, 1)
+        delta_days = (summer - today).days
+        text = f"<i>До Лета осталось {delta_days} {case(delta_days, "день", "дня", "дней")}</i> 🌻\n\n" + text
+    
+    return text
 
 # No homework for a subject checker
 def isHomework(segment: str) -> bool:
@@ -115,6 +135,7 @@ def dz(day_num: int) -> str:
         dz_text += f"<b>⚠ ВАЖНОЕ СОБЫТИЕ [{date[:5]}]: ⚠</b>\n<b>{events[date[:5]]}</b>"
     return dz_text
 
+
 # Container working functions
 def check_container(container: list, message) -> bool:
     return any(item in message.text.lower() for item in container)
@@ -127,7 +148,7 @@ def find_word(message, wordList: list) -> bool:
     return any(word in message_text for word in wordList)
 
 # Function to identify the type of the message
-def text_type(text: str) -> str:
+def text_type(text: str) -> str | None:
     text = text.lower()
     while "  " in text: text = text.replace("  ", " ") # removing extra spaces
     for sign in signs: text = text.replace(sign, " ")  # removing all the unnecessary signs
@@ -139,6 +160,7 @@ def text_type(text: str) -> str:
         for word in group["equal"]:  # checking for the words
             if word.lower() in word_list:
                 return group_name
+    return None
 
 # Shuffles the given list and returns its shuffled variant
 def shuffled(l: list) -> list:

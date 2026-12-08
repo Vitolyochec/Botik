@@ -1,9 +1,7 @@
 import telebot, time, requests
 from telebot import types
 from pprint import pformat
-
-try: from utils import *
-except Exception as e: input(e)
+from utils import *
 
 # Connecting to bot with API key
 bot = telebot.TeleBot(bot_key, parse_mode='html', colorful_logs=True)
@@ -38,7 +36,7 @@ def logTG(message: types.Message, data: dict={}) -> None:
 
 # /start handler
 @bot.message_handler(commands=["start", "help"])
-def handle_start(message: types.Message):
+def log_handle_start(message: types.Message):
     bot.send_message(message.chat.id, start_mesage) # Sending starting message to the user
     logTG(message) # Logging the message to the owner
 
@@ -91,16 +89,16 @@ def sendDZ(message: types.Message):
 
 #! /fuldz handler
 @bot.message_handler(commands=["fulldz"])
-def handle_start(message: types.Message):
+def fulldz_handle_start(message: types.Message):
     send_dz(message=message, chat_id=message.chat.id, full_dz=True)
 
 #! Admin homework sending commands
 @bot.message_handler(commands=["group_dz"])
-def handle_start(message: types.Message): 
+def group_dz_handle_start(message: types.Message): 
     send_dz(message=message, chat_id=main_group_id, full_dz=False)
 
 @bot.message_handler(commands=["group_fulldz"])
-def handle_start(message: types.Message): 
+def group_fulldz_handle_start(message: types.Message): 
     send_dz(message=message, chat_id=main_group_id, full_dz=True)
 
 #! /consultations handler
@@ -144,7 +142,7 @@ def callback(c: types.CallbackQuery):
 
 #! Meme handler
 @bot.message_handler(commands=["meme"])
-def message_handler(message: types.Message):
+def meme_message_handler(message: types.Message):
 
     # Setting up the main variables
     meme = get_random_meme()
@@ -171,7 +169,7 @@ def message_handler(message: types.Message):
     json.dump(user_data, open(user_data_path, "r+"), indent=4)
 
     # Sending the message
-    if user_is_just_banned or not user_is_banned:
+    if (user_is_just_banned or not user_is_banned):
         requests.post(
             apihelper.API_URL.format(bot_key, "sendPhoto"),
             data={
@@ -207,7 +205,8 @@ def message_handler(message: types.Message):
 #! Any message handler
 @bot.message_handler(func=lambda m: True)
 def simple_answer(message: types.Message):
-
+    if not (message.text and message.from_user): return None
+    
     # Admin message sending logic
     chat_id, *other_text = message.text.split("\n")
     if message.chat.id == owner_id and chat_id[1:].isdigit():
@@ -256,7 +255,7 @@ def simple_answer(message: types.Message):
 
     # Answer to homework question
     elif text_type(message.text) == "dz_question":
-        send_dz(message, "default")
+        send_dz(message, "default", False)
 
     # Answer to "thank you"
     elif text_type(message.text) == "gratitude":
@@ -267,7 +266,7 @@ def simple_answer(message: types.Message):
     elif text_type(message.text) == "sorry":
         bot.send_message(
             chat_id = message.chat.id, 
-            reply_text = f'Не беспокойтесь, {message.from_user.first_name}, я не злопамятный.' + \
+            text = f'Не беспокойтесь, {message.from_user.first_name}, я не злопамятный.' + \
                         (f' Зачем мне помнить кучку пепла, оставшуюся после моей аннигиляторной пушки? 😃' if choice([0, 1]) else "")
         )
 
